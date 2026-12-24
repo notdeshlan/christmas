@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A present from Deshlan</title>
+<meta name="description" content="Something in this box is moving. Tap to open it.">
+<meta property="og:title" content="A present from Deshlan">
+<meta property="og:description" content="Something in this box is moving. Tap to open it.">
+<meta property="og:url" content="https://notdeshlan.github.io/christmas/">
+<meta property="og:image" content="https://notdeshlan.github.io/christmas/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050409">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='11' width='26' height='19' rx='2' fill='%23d9a550'/%3E%3Cpath d='M13 11h6v19h-6zM3 11h26v5H3z' fill='%23d6202c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Kaushan+Script&family=Lobster&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050409;--panel:#0b1319;--bar:#142029;--ink:#f3efe6;--dim:#93a5b1;--red:#ff5a4d;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Jost,"Century Gothic",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#stage{position:relative;flex:none;width:min(100%,calc(58dvh*540/640));aspect-ratio:540/640;margin:0 auto;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%}
+#open{position:absolute;inset:0;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+#open:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+.tag{position:absolute;left:50%;top:76%;transform:translateX(-50%) rotate(-4deg);background:#f6e7c4;color:#3b1d12;padding:.35em 1em .4em 1.6em;border-radius:22px 6px 6px 22px;font-weight:600;line-height:1.25;text-align:left;white-space:nowrap;box-shadow:0 4px 0 #0008}
+.tag::before{content:"";position:absolute;left:.6em;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#3b1d12}
+.hint{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(20px,5vw,26px);font-weight:500}
+#panel{position:relative;flex:1;min-height:0;background:var(--panel);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;background:var(--bar);padding:0 8px 0 16px;font:13px/1.6 ui-monospace,Consolas,Menlo,monospace;color:var(--dim);flex:none}
+.bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px Jost,"Century Gothic",system-ui,sans-serif;cursor:pointer}
+.bar button:hover{background:#ffffff14}
+.bar button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#view{position:relative;flex:1;min-height:0;overflow:hidden}
+#code{position:absolute;left:0;right:0;top:0;margin:0;font:12px/18px ui-monospace,Consolas,Menlo,monospace;color:#c8d6de;white-space:pre;transition:opacity .8s;will-change:transform}
+#code div{height:18px;padding-left:16px}
+#code div.on{background:#1b2c37}
+#code i{font-style:normal;color:#5f7683}#code b{font-weight:400;color:#7fb8ff}#code s{text-decoration:none;color:#f0a37d}#code u{text-decoration:none;color:#b6dd8f}
+.done #code{opacity:.13}
+#note{position:absolute;inset:0;overflow:auto;display:flex;padding:18px max(20px,5vw) calc(18px + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .7s,transform .7s,visibility .7s}
+.done #note{opacity:1;visibility:visible;transform:none}
+#note>div{margin:auto;max-width:30em;width:100%}
+#note h1{font:400 clamp(28px,7vw,40px)/1.1 Lobster,cursive;margin:0 0 .4em;color:var(--gold);overflow-wrap:anywhere}
+#note p{margin:0 0 .7em}
+#note .by{margin:0;font-weight:600}
+#note .by small{display:block;font-weight:400;font-size:15px;color:var(--dim)}
+@media(min-aspect-ratio:1/1){
+  body{flex-direction:row}
+  #stage{height:100%;width:auto;max-width:62%;margin:0;align-self:center;aspect-ratio:auto;flex:1.25;display:grid;place-items:center}
+  #fit{width:min(100%,calc(100dvh*540/640))}
+  #note{font-size:19px}
+}
+#fit{position:relative;aspect-ratio:540/640;max-height:100%;margin:auto}
+@media(max-height:720px) and (max-aspect-ratio:1/1){#stage{width:min(100%,calc(50dvh*540/640))}#note{padding-top:10px;font-size:16px;line-height:1.4}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage"><div id="fit">
+  <canvas id="c" role="img" aria-label="A scene drawn in text characters: Spider-Man in a Santa hat pops out of a Christmas present and writes Merry Christmas with his web."></canvas>
+  <button id="open" type="button" aria-label="Open the present from Deshlan">
+    <span class="hint">Tap to open</span>
+    <span class="tag">From: Deshlan</span>
+  </button>
+</div></main>
+<section id="panel">
+  <div class="bar"><span id="stat">spider_deshlan.js</span>
+    <button id="snd" type="button" aria-pressed="true">Sound on</button>
+    <button id="again" type="button">Replay</button></div>
+  <div id="view">
+    <pre id="code" aria-hidden="true"></pre>
+    <div id="note" aria-live="polite"><div>
+      <h1 id="hi">Merry Christmas, everyone!</h1>
+      <p>I could have sent a normal card. Instead I climbed into a box and wrote some code.</p>
+      <p>Thank you for being my people. Eat too much, rest properly, and save me a plate.</p>
+      <p class="by">Love, Deshlan<small>Your friendly neighbourhood developer</small></p>
+    </div></div>
+  </div>
+</section>
+<script id="src">
+{
+// spider_deshlan.js
+// A Christmas card, drawn live out of text characters.
+// Yes, this is the real code. It is reading itself out loud.
+
+const $ = id => document.getElementById(id);
+const W = 540, H = 640;          // the room
+const COLS = 135, ROWS = 80;     // the room, in letters
+const TAU = Math.PI * 2;
+const RAMP = " .:-=+*#%@|/-\\"; // ten shades of ink, four edges
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const boing = x => x <= 0 ? 0 : 1 - Math.exp(-6 * x) * Math.cos(11 * x);
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(2412);
+
+// ---------------------------------------------------- the tiny canvas
+// Everything is painted at one pixel per letter, then swapped for text.
+const art = document.createElement("canvas");
+art.width = COLS; art.height = ROWS;
+const g = art.getContext("2d", { willReadFrequently: true });
+
+const fill = (c, f) => { g.beginPath(); f(); g.fillStyle = c; g.fill(); };
+const line = (c, w, ...p) => {
+  g.beginPath(); g.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+  g.strokeStyle = c; g.lineWidth = w; g.stroke();
+};
+const oval = (c, x, y, a, b = a) => fill(c, () => g.ellipse(x, y, a, b, 0, 0, TAU));
+const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const fade = (y0, y1, ...cs) => {
+  const q = g.createLinearGradient(0, y0, 0, y1);
+  cs.forEach((c, i) => q.addColorStop(i / (cs.length - 1), c));
+  return q;
+};
+
+// ---------------------------------------------------- the room
+const city = [];
+for (let x = 22; x < 190;) {
+  const w = 14 + rnd() * 16, h = 40 + rnd() * 78;
+  const lit = [];
+  for (let i = 0; i < 9; i++) lit.push([rnd() * (w - 5), 6 + rnd() * (h - 12), rnd() * 9]);
+  city.push({ x, w, h, lit }); x += w + 1;
+}
+function windowView(t) {         // no snow. It is summer down here.
+  g.save();
+  g.beginPath(); g.rect(20, 150, 172, 200); g.clip();
+  box(fade(150, 320, "#2a1c55", "#a23b6c", "#ff9a55"), 20, 150, 172, 200);
+  oval("#fff0c4", 148, 192, 17);
+  for (const b of city) {
+    box("#1b1436", b.x, 320 - b.h, b.w, b.h);
+    for (const [x, y, p] of b.lit)
+      if (Math.sin(t * .6 + p) > -.6) box("#ffd97a", b.x + x, 320 - b.h + y, 4, 7);
+  }
+  [["#1d6c8f", 310, 1], ["#219ebc", 326, -1.4]].forEach(([c, y, v]) => fill(c, () => {
+    g.moveTo(20, 350);           // the waves are a Deshlan signature
+    for (let x = 20; x <= 192; x += 6) g.lineTo(x, y + 6 * Math.sin(x / 17 + t * v));
+    g.lineTo(192, 350);
+  }));
+  g.restore();
+  g.strokeStyle = "#8a5a36"; g.lineWidth = 9; g.strokeRect(20, 150, 172, 200);
+  line("#8a5a36", 6, 106, 150, 106, 350); line("#8a5a36", 7, 20, 238, 192, 238);
+  box("#a87246", 8, 350, 196, 12);
+}
+
+const boughs = [[548, 0, 150, 34], [-8, 0, 190, 30], [548, 100, 390, 172],
+  [548, 200, 410, 268], [548, 300, 400, 372], [548, 400, 425, 470]];
+const needles = [[], [], []], lamps = [];
+for (const [x0, y0, x1, y1] of boughs) {
+  const n = Math.hypot(x1 - x0, y1 - y0) / 3.2;
+  for (let i = 0; i < n; i++) {
+    const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k + 26 * Math.sin(k * 3);
+    const a = Math.atan2(y1 - y0, x1 - x0) + (i % 2 ? 1 : -1) * (.5 + rnd() * .6);
+    const l = (1.1 - k) * 34 + 10;
+    needles[i % 3].push([x, y, x + Math.cos(a) * l, y + Math.sin(a) * l]);
+    if (i % 13 === 6) lamps.push([x + rnd() * 20 - 10, y + 10, ["#ff5a4d", "#ffd27a", "#6fc3ff"][lamps.length % 3]]);
+  }
+}
+const baubles = [[222, 38, 128, "#ff3b30"], [352, 36, 112, "#3f8cff"],
+  [410, 30, 172, "spider"], [476, 26, 138, "#ffc14a"], [500, 230, 66, "#ff3b30"], [444, 350, 56, "#3f8cff"]];
+function tree(t) {
+  ["#1c5a33", "#2c8247", "#15432a"].forEach((c, i) => {
+    g.beginPath();
+    needles[i].forEach(([a, b, x, y], j) => {
+      const s = calm ? 0 : 1.6 * Math.sin(t * .9 + j * .06);
+      g.moveTo(a, b); g.lineTo(x, y + s);
+    });
+    g.strokeStyle = c; g.lineWidth = 3.4; g.stroke();
+  });
+  lamps.forEach(([x, y, c], i) => {
+    g.globalAlpha = .45 + .55 * Math.sin(t * 2.2 + i * 1.7) ** 2; oval(c, x, y, 5);
+  });
+  g.globalAlpha = 1;
+  baubles.forEach(([x, y, l, c], i) => {
+    g.save(); g.translate(x, y);
+    g.rotate((calm ? 0 : .05 * Math.sin(t * 1.3 + i)) + .3 * kick * Math.sin(t * 9 + i));
+    line("#b99a5c", 2, 0, 0, 0, l - 14);
+    if (c === "spider") {        // every tree needs one
+      for (const s of [-1, 1]) for (let k = 0; k < 4; k++)
+        line("#dfe6f2", 2.6, 0, l, s * 15, l - 13 + k * 8, s * 20, l + 2 + k * 9);
+      oval("#dfe6f2", 0, l + 7, 9, 12); oval("#dfe6f2", 0, l - 8, 7);
+    } else {
+      box("#e9d08a", -5, l - 20, 10, 7); oval(c, 0, l, 15);
+      oval("#ffffffcc", -5, l - 5, 4);
+    }
+    g.restore();
+  });
+}
+function room(t) {
+  box(fade(0, 520, "#0c0915", "#1a1022"), 0, 0, W, H);
+  box("#120a10", 0, 520, W, 120);
+  for (let y = 536; y < H; y += 26) line("#2c1920", 2, 0, y, W, y);
+  windowView(t); tree(t);
+}
+
+// ---------------------------------------------------- the hero
+const RED = "#e8232e", BLUE = "#2b62d9";
+function head(look, lids, t) {
+  // Deshlan's best angle: a full face mask.
+  const q = g.createRadialGradient(-34, -40, 8, 0, 0, 122);
+  q.addColorStop(0, "#ff6a58"); q.addColorStop(.5, RED); q.addColorStop(1, "#7d0a18");
+  const skull = () => {
+    g.moveTo(0, -100);
+    g.bezierCurveTo(70, -100, 100, -50, 94, 2);
+    g.bezierCurveTo(88, 60, 44, 98, 0, 98);
+    g.bezierCurveTo(-44, 98, -88, 60, -94, 2);
+    g.bezierCurveTo(-100, -50, -70, -100, 0, -100);
+  };
+  fill(q, skull);
+  g.save(); g.beginPath(); skull(); g.clip();
+  g.translate(look[0] * 10, look[1] * 8);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * TAU + .26;
+    line("#4d0610", 3, 0, 14, Math.cos(a) * 140, 14 + Math.sin(a) * 140);
+  }
+  for (const r of [30, 58, 88]) {
+    g.beginPath();
+    for (let i = 0; i <= 12; i++) {
+      const a = i / 12 * TAU + .26, m = a - TAU / 24;
+      const x = Math.cos(a) * r, y = 14 + Math.sin(a) * r;
+      i ? g.quadraticCurveTo(Math.cos(m) * r * .82, 14 + Math.sin(m) * r * .82, x, y) : g.moveTo(x, y);
+    }
+    g.strokeStyle = "#4d0610"; g.lineWidth = 2.6; g.stroke();
+  }
+  for (const s of [-1, 1]) {
+    g.save(); g.translate(s * 46, 2); g.scale(s, lids);
+    const eye = k => {
+      g.moveTo(-32 * k, 16 * k);
+      g.quadraticCurveTo(-8 * k, -26 * k, 36 * k, -36 * k);
+      g.quadraticCurveTo(44 * k, 14 * k, 10 * k, 32 * k);
+      g.quadraticCurveTo(-18 * k, 36 * k, -32 * k, 16 * k);
+    };
+    fill("#050308", () => eye(1.28));
+    fill(fade(-36, 34, "#ffffff", "#cfe2ff"), () => eye(.94));
+    g.restore();
+  }
+  g.restore();
+  // Santa hat. Not part of the original suit.
+  const sway = calm ? 0 : 6 * Math.sin(t * 2.4);
+  fill(fade(-190, -70, "#ff4f49", "#b80f22"), () => {
+    g.moveTo(-84, -72);
+    g.bezierCurveTo(-66, -150, 10, -190, 84, -146 + sway);
+    g.bezierCurveTo(112, -128, 120, -104, 122, -84 + sway);
+    g.bezierCurveTo(100, -110, 88, -100, 82, -72);
+  });
+  oval("#ffffff", 124, -76 + sway, 17);
+  g.lineCap = "round";
+  g.beginPath(); g.moveTo(-84, -66); g.quadraticCurveTo(0, -104, 84, -66);
+  g.strokeStyle = "#f4f6ff"; g.lineWidth = 27; g.stroke();
+}
+function limb(...p) {            // blue sleeve, red glove
+  g.lineCap = g.lineJoin = "round";
+  line("#0f2766", 36, ...p); line(BLUE, 29, ...p);
+  const [a, b, c, d] = p.slice(-4);
+  line("#8a0c18", 34, a + (c - a) * .45, b + (d - b) * .45, c, d);
+  line(RED, 27, a + (c - a) * .45, b + (d - b) * .45, c, d);
+}
+function hand(x, y, a, thwip) {
+  g.save(); g.translate(x, y); g.rotate(a); g.lineCap = "round";
+  oval(RED, 0, 0, 21);
+  const up = thwip ? [-13, 13] : [-15, -5, 5, 15];
+  for (const f of up) line(RED, 9, f, -8, f * 1.35, -34);
+  line(RED, 9, 12, 4, 31, -8);
+  g.restore();
+}
+function torso() {
+  fill(BLUE, () => g.roundRect ? g.roundRect(-78, 78, 156, 130, 46) : g.rect(-78, 78, 156, 130));
+  fill(RED, () => { g.moveTo(-50, 78); g.lineTo(50, 78); g.lineTo(34, 210); g.lineTo(-34, 210); });
+  for (const s of [-1, 1]) for (const k of [0, 1, 2])
+    line("#080510", 3, 0, 122 + k * 4, s * 16, 110 + k * 10, s * 22, 122 + k * 10);
+  oval("#080510", 0, 126, 7, 11);
+}
+
+const PEN = { x: 0, y: 0 };
+function heroInBox(T, t, up) {
+  const wave = ease((T - 1.7) * 3) * ease((3.7 - T) * 3) || ease((T % 9 - 6) * 3) * ease((8 - T % 9) * 3) * (T > 9);
+  const shoot = ease((T - 3.9) * 5) * ease((6.6 - T) * 3);
+  const y = 316 + (1 - up) * 300, bob = calm ? 0 : 3 * Math.sin(t * 2.4);
+  g.save();
+  g.beginPath(); g.rect(0, 0, W, 452); g.clip();
+  g.translate(270, y + bob);
+  torso();
+  if (wave > .02 || shoot > .02) {
+    const w = calm ? 0 : Math.sin(t * 9) * 16 * wave, on = Math.max(wave, shoot);
+    const hx = 158 + w, hy = 130 - 150 * on;
+    limb(68, 118, 128, 110, hx, hy);
+    hand(hx, hy, w / 40 - .2 * shoot, shoot > .3);
+    if (T > 4.1 && T < 6.3) {    // thwip
+      const X = PEN.x - 270, Y = PEN.y - y - bob;
+      line("#e8f0ff", 3.4, hx, hy - 20, (hx + X) / 2, (hy + Y) / 2 - 14, X, Y);
+    }
+  }
+  g.save();
+  g.rotate(.09 * look[0] + (calm ? 0 : .03 * Math.sin(t * 1.7)) + .06 * wave);
+  g.translate(look[0] * 6, look[1] * 4);
+  head(look, lids(T, t), t);
+  g.restore(); g.restore();
+  return { grip: up > .85, right: !(wave > .05 || shoot > .05) };
+}
+function heroHanging(t, k) {     // the pose everyone tries at least once
+  const y = 296 - (1 - k) * 520, s = calm ? 0 : .05 * Math.sin(t * 1.5);
+  g.save(); g.translate(270, 0); g.rotate(s); g.lineCap = "round";
+  line("#e8f0ff", 4, 0, -20, 0, y - 150);
+  g.translate(0, y); g.scale(.68, -.68);
+  limb(48, 118, 98, 176, 6, 214);
+  for (const s of [-1, 1]) {
+    g.lineJoin = "round";
+    line("#0f2766", 40, s * 26, 188, s * 106, 172, s * 20, 236);
+    line(BLUE, 32, s * 26, 188, s * 106, 172, s * 20, 236);
+    line(RED, 32, s * 62, 204, s * 20, 236);
+  }
+  torso();
+  const w = calm ? 0 : Math.sin(t * 7) * 12;
+  limb(-60, 112, -122, 84, -148 + w, 14); hand(-148 + w, 14, 3, false);
+  g.rotate(-.08 * look[0]);
+  head([look[0], -look[1]], lids(99, t), t);
+  g.restore();
+}
+function lids(T, t) {            // the mask can squint. Do not ask how.
+  if (T > 6.3 && T < 8.4) return .42;
+  const b = (t % 3.7) / .22;
+  return b < 1 && !calm ? 1 - .9 * Math.sin(b * Math.PI) : 1;
+}
+
+// ---------------------------------------------------- the present
+function ribbonBow(x, y) {
+  for (const s of [-1, 1]) {
+    fill("#ff3b3f", () => { g.moveTo(x, y); g.bezierCurveTo(x + s * 22, y - 48, x + s * 82, y - 40, x + s * 62, y - 4); g.closePath(); });
+    fill("#8d0d18", () => g.ellipse(x + s * 42, y - 17, 13, 8, 0, 0, TAU));
+  }
+  oval("#d11723", x, y - 6, 14, 12);
+}
+function lid(T) {
+  const a = T - .5;
+  g.save();
+  if (a > 0) {
+    const k = clamp(a / 1.1);
+    g.translate(270 - 190 * k, 428 + 172 * k - 1100 * k * (1 - k));
+    g.rotate(-k * 5.9); g.scale(1 - .4 * k, 1 - .4 * k);
+  } else g.translate(270, 428);
+  box(fade(-20, 20, "#f4c46a", "#b9802f"), -154, -20, 308, 40);
+  box("#e0202c", -20, -20, 40, 40);
+  ribbonBow(0, -18);
+  g.restore();
+}
+function present(open) {
+  if (open) box("#3a2110", 136, 436, 268, 22);
+}
+function presentFront() {
+  box(fade(446, 606, "#eab75c", "#8f5a22"), 132, 446, 276, 160);
+  box("#7a4a1c", 376, 446, 32, 160);
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++)
+    if (x !== 3) oval((x + y) % 2 ? "#d42a35" : "#2f63c9", 156 + x * 38 + (y % 2) * 6, 470 + y * 38, 6);
+  box("#e0202c", 250, 446, 40, 160); box("#8d0d18", 282, 446, 8, 160);
+}
+
+// ---------------------------------------------------- the words
+function words(T) {
+  const p = clamp((T - 4.2) / 2);
+  if (p <= 0) return;
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  [["Merry", 80, 84, 0, .38], ["Christmas", 148, 88, .38, 1]].forEach(([s, y, px, a, b]) => {
+    const k = clamp((p - a) / (b - a));
+    if (!k) return;
+    g.font = px + "px 'Kaushan Script', 'Segoe Script', cursive";
+    const w = g.measureText(s).width + 20, x = 270 - w / 2;
+    if (k < 1) { PEN.x = x + w * k; PEN.y = y - 22; }
+    g.save(); g.beginPath(); g.rect(x, y - 80, w * k, 112); g.clip();
+    g.strokeStyle = "#050409"; g.lineWidth = 16; g.strokeText(s, 270, y);
+    g.fillStyle = "#fff3cf"; g.fillText(s, 270, y);
+    g.restore();
+  });
+}
+
+const bits = [];
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI * Math.random(), v = 160 + Math.random() * 420;
+    bits.push({ x, y, u: Math.cos(a) * v, v: Math.sin(a) * v, l: 1.6, c: ["#ff4a45", "#4f93ff", "#ffd27a", "#ffffff"][i % 4] });
+  }
+}
+function confetti(dt) {
+  for (let i = bits.length; i--;) {
+    const b = bits[i];
+    b.v += 520 * dt; b.x += b.u * dt; b.y += b.v * dt;
+    if ((b.l -= dt) < 0) { bits.splice(i, 1); continue; }
+    g.globalAlpha = clamp(b.l); box(b.c, b.x, b.y, 7, 9);
+  }
+  g.globalAlpha = 1;
+}
+
+// ---------------------------------------------------- letters, please
+const cv = $("c"), gl = cv.getContext("webgl", { antialias: false, alpha: false });
+let plain = null, uni = null;
+if (gl) {
+  const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(prog, o); };
+  const prog = gl.createProgram();
+  sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x+1.,1.-p.y)/2.;gl_Position=vec4(p,0.,1.);}");
+  sh(gl.FRAGMENT_SHADER, `precision highp float;
+    varying vec2 u; uniform sampler2D art, ink; uniform vec2 n;
+    vec3 at(vec2 c){ return texture2D(art,(clamp(c,vec2(0.),n-1.)+.5)/n).rgb; }
+    float lum(vec3 c){ return .6*max(c.r,max(c.g,c.b))+.4*dot(c,vec3(.3,.59,.11)); }
+    void main(){
+      vec2 q=u*n, c=floor(q), f=q-c; vec3 k=at(c); float L=lum(k);
+      float x=lum(at(c+vec2(1.,0.)))-lum(at(c-vec2(1.,0.)));
+      float y=lum(at(c+vec2(0.,1.)))-lum(at(c-vec2(0.,1.)));
+      float i=floor(pow(clamp(L,0.,1.),.75)*9.99);
+      if(length(vec2(x,y))>.42 && L>.12 && L<.8){
+        if(abs(x)>2.4*abs(y)) i=10.; else if(abs(y)>2.4*abs(x)) i=12.;
+        else i=x*y>0.?11.:13.;
+      }
+      float m=texture2D(ink,vec2((i+f.x)/14.,f.y)).r;
+      gl_FragColor=vec4(pow(k,vec3(.82))*1.3*m+k*.2,1.);
+    }`);
+  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, "p"); gl.linkProgram(prog); gl.useProgram(prog);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  for (const i of [0, 1]) {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+  }
+  uni = s => gl.getUniformLocation(prog, s);
+  gl.uniform1i(uni("art"), 0); gl.uniform1i(uni("ink"), 1); gl.uniform2f(uni("n"), COLS, ROWS);
+} else plain = cv.getContext("2d"); // very old phone? You still get pixels.
+
+let cell = 0;
+function fit() {
+  const k = clamp(Math.round(cv.clientWidth * (devicePixelRatio || 1) / COLS), 4, 14);
+  if (k === cell) return;
+  cell = k; cv.width = COLS * k; cv.height = ROWS * k * 2;
+  if (!gl) return;
+  gl.viewport(0, 0, cv.width, cv.height);
+  const a = document.createElement("canvas"), x = a.getContext("2d");
+  a.width = k * 14; a.height = k * 2;
+  x.fillStyle = "#000"; x.fillRect(0, 0, a.width, a.height);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.font = "bold " + k * 1.75 + "px Consolas, Menlo, monospace";
+  [...RAMP].forEach((c, i) => {
+    x.save(); x.beginPath(); x.rect(i * k, 0, k, k * 2); x.clip();
+    x.fillText(c, (i + .5) * k, k * 1.05); x.restore();
+  });
+  gl.activeTexture(gl.TEXTURE1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a);
+}
+function print() {
+  if (gl) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  } else { plain.imageSmoothingEnabled = false; plain.drawImage(art, 0, 0, cv.width, cv.height); }
+}
+
+// ---------------------------------------------------- music box
+// "We Wish You a Merry Christmas". Out of copyright, never out of season.
+const TUNE = "D1 G1 G.5 A.5 G.5 F.5 E1 E1 E1 A1 A.5 B.5 A.5 G.5 F1 D1 D1 B1 B.5 c.5 B.5 A.5 G1 E1 D.5 D.5 E1 A1 F1 G2";
+const KEY = { D: 62, E: 64, F: 66, G: 67, A: 69, B: 71, c: 72 };
+let ac = null, vol = null, band = null, sound = true;
+function ping(at, midi, len, v, to) {
+  for (const [h, k] of [[1, 1], [3.01, .22]]) {
+    const o = ac.createOscillator(), e = ac.createGain();
+    o.frequency.value = 440 * 2 ** ((midi - 69) / 12) * h;
+    e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(v * k, at + .006);
+    e.gain.exponentialRampToValueAtTime(.0004, at + len);
+    o.connect(e).connect(to); o.start(at); o.stop(at + len);
+  }
+}
+function whoosh(at, len, f) {
+  const n = ac.sampleRate * len, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ac.createBufferSource(), q = ac.createBiquadFilter(), e = ac.createGain();
+  s.buffer = b; q.type = "bandpass"; q.frequency.setValueAtTime(f, at);
+  q.frequency.exponentialRampToValueAtTime(f * 3, at + len); e.gain.value = .5;
+  s.connect(q).connect(e).connect(band); s.start(at);
+}
+function play() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    if (!vol) { vol = ac.createGain(); vol.connect(ac.destination); }
+    vol.gain.value = sound ? .5 : 0;
+    if (band) band.disconnect();
+    band = ac.createGain(); band.connect(vol);
+    const t0 = ac.currentTime;
+    whoosh(t0 + .5, .5, 300); whoosh(t0 + 4.05, .22, 1500);
+    let at = t0 + 1.3;
+    for (let r = 0; r < 2; r++) for (const n of TUNE.split(" ")) {
+      const d = +n.slice(1) * .4;
+      ping(at, KEY[n[0]] + 12, 1.3, .3, band); at += d;
+    }
+  } catch (e) { /* silent night, then */ }
+}
+
+// ---------------------------------------------------- this very code
+const rows = $("src").textContent.trim().split("\n");
+const PAINT = /(\/\/.*$)|("(?:[^"\\]|\\.)*"|`[^`]*`)|\b(const|let|function|return|for|of|if|else|new|try|catch|continue)\b|\b(\d*\.?\d+)\b/g;
+const pre = $("code");
+for (const r of rows) {
+  const d = document.createElement("div"); let i = 0;
+  for (const m of r.matchAll(PAINT)) {
+    d.append(r.slice(i, m.index));
+    const e = document.createElement(m[1] ? "i" : m[2] ? "s" : m[3] ? "b" : "u");
+    e.textContent = m[0]; d.append(e); i = m.index + m[0].length;
+  }
+  d.append(r.slice(i)); pre.append(d);
+}
+let hot = null;
+function scroll(T) {
+  const seen = $("view").clientHeight / 18, n = Math.floor(clamp(T * 9, 0, rows.length - 1));
+  if (hot !== n) {
+    if (hot !== null) pre.children[hot].className = "";
+    pre.children[hot = n].className = "on";
+    pre.style.transform = `translateY(${-18 * clamp(n - Math.floor(seen / 2), 0, Math.max(0, rows.length - seen))}px)`;
+  }
+}
+
+// ---------------------------------------------------- the story
+let T = -1, t = 0, last = 0, kick = 0, popped = false;
+let hang = 0, wantHang = false, showedOff = false;
+const look = [0, 0], aim = [0, 0];
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 30) return;
+  const dt = Math.min(.1, (now - last) / 1000); last = now; t += dt;
+  if (T >= 0) T += dt;
+  draw(dt);
+}
+function draw(dt) {
+  fit();
+  const open = T > .5;
+  if (open && !popped) { popped = true; kick = 1; if (!calm) burst(270, 430, 70); }
+  kick *= Math.exp(-dt * 1.4);
+  if (T > 12 && !showedOff) { showedOff = wantHang = true; }
+  if (T > 19 && T < 19.2 && wantHang) wantHang = false;
+  hang = clamp(hang + (wantHang ? dt : -dt) / 1.3);
+  for (const i of [0, 1]) look[i] += (aim[i] - look[i]) * Math.min(1, dt * 6);
+
+  g.setTransform(COLS / W, 0, 0, ROWS / H, 0, 0);
+  g.lineCap = "butt";
+  room(t);
+  const dark = open ? .72 * (1 - ease((T - .5) / .9)) : .72;
+  box(`rgba(3,2,8,${dark + .12})`, 0, 0, W, H);
+
+  g.save();
+  if (!open) {                   // something is definitely alive in there
+    const s = T >= 0 ? 1 : Math.max(0, Math.sin(t * 1.9)) ** 6;
+    g.translate(270, 606); g.rotate(calm ? 0 : .035 * s * Math.sin(t * 38)); g.translate(-270, -606);
+  }
+  let r = null;
+  present(open);
+  if (open && hang < .4) r = heroInBox(T, t, boing((T - .5) * 1.1) * (1 - ease(hang / .35)));
+  presentFront();
+  if (r && r.grip) {
+    oval("#8a0c18", 176, 450, 25, 19); oval(RED, 176, 447, 21, 16);
+    if (r.right) { oval("#8a0c18", 364, 450, 25, 19); oval(RED, 364, 447, 21, 16); }
+  }
+  if (T < 1.7) lid(T); else lid(1.6);
+  g.restore();
+
+  if (hang > .4) heroHanging(t, boing((hang - .4) / .6 * 1.1));
+  words(T); confetti(dt);
+  if (open && T < .9) box(`rgba(255,240,205,${.8 * (1 - (T - .5) / .4)})`, 0, 0, W, H);
+  print(); scroll(Math.max(0, T));
+  if (T > 7) document.body.classList.add("done");
+}
+
+function start() {
+  $("open").hidden = true; $("open").style.display = "none";
+  document.body.classList.remove("done");
+  T = calm ? 7 : 0; popped = showedOff = calm; hang = 0; wantHang = false; bits.length = 0;
+  $("stat").textContent = "spider_deshlan.js, running";
+  play();
+}
+$("open").onclick = start;
+$("again").onclick = start;
+$("snd").onclick = () => {
+  sound = !sound;
+  $("snd").textContent = sound ? "Sound on" : "Sound off";
+  $("snd").setAttribute("aria-pressed", sound);
+  if (vol) vol.gain.value = sound ? .5 : 0;
+};
+cv.onclick = () => {             // tap him. Go on.
+  if (T < 7) return;
+  showedOff = true; wantHang = !wantHang;
+  if (ac && band) whoosh(ac.currentTime, .22, 1500);
+};
+addEventListener("pointermove", e => {
+  const b = cv.getBoundingClientRect();
+  aim[0] = clamp((e.clientX - b.left - b.width / 2) / b.width * 2, -1, 1);
+  aim[1] = clamp((e.clientY - b.top - b.height / 2) / b.height * 2, -1, 1);
+});
+
+// Add ?to=Name to the link and the card greets them personally.
+const to = (new URLSearchParams(location.search).get("to") || "").trim().slice(0, 40);
+if (to) $("hi").textContent = "Merry Christmas, " + to + "!";
+
+if (document.fonts) document.fonts.load("80px 'Kaushan Script'").catch(() => {});
+requestAnimationFrame(frame);
+// With great power comes great responsibility. Also leftovers.
+}
+</script>
+</body>
+</html>
